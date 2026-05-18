@@ -1,0 +1,283 @@
+1. Présentation du projet
+1.1 Contexte
+
+Sur les terrains de basket extérieurs (appelés “city”), les matchs sont souvent organisés de manière informelle. Les joueurs arrivent sur le terrain, forment des équipes et attendent leur tour pour jouer. La rotation se fait généralement selon la règle du “winner stays on” : l’équipe gagnante reste sur le terrain tandis que l’équipe perdante laisse sa place à l’équipe suivante.
+
+Cependant, cette organisation présente plusieurs limites :
+
+Difficulté à gérer la file d’attente des équipes
+
+Désaccords pour déterminer quelle équipe joue ensuite
+
+Aucun suivi des performances
+
+Absence de classement ou de dimension compétitive
+
+Le projet consiste donc à développer une application mobile permettant d’organiser les matchs sur les terrains extérieurs et d’ajouter un système de classement compétitif entre joueurs et équipes.
+
+2. Concept de l’application
+
+L’application permet aux joueurs de :
+
+rejoindre un terrain
+
+créer une équipe
+
+rejoindre une file d’attente
+
+jouer un match
+
+valider un score
+
+progresser dans un système de classement
+
+L’objectif principal est de simplifier l’organisation des matchs tout en ajoutant une dimension compétitive inspirée des jeux vidéo.
+
+3. Profil joueur
+
+Chaque utilisateur possède un profil qui affiche son niveau et ses statistiques principales.
+
+Les informations visibles sont :
+
+pseudo
+
+rank
+
+Elo
+
+win streak actuel
+
+nombre total de victoires
+
+meilleure série de victoires
+
+Le profil donne également accès à :
+
+la gestion des équipes
+
+les paramètres du compte
+
+Exemple d’écran profil
+
+4. Gestion des terrains
+
+Chaque terrain possède :
+
+un nom
+
+une image
+
+une localisation
+
+une file d’attente
+
+Un terrain correspond à un demi-terrain (un panier), car c’est le format le plus courant dans le street basketball.
+
+Les joueurs peuvent consulter un terrain afin de voir :
+
+le match en cours
+
+les équipes en attente
+
+le temps d’attente
+
+5. Système de file d’attente
+
+Lorsqu’une équipe arrive sur un terrain, elle peut rejoindre la file d’attente.
+
+Conditions pour rejoindre la file :
+
+être situé à moins de 100 mètres du terrain
+
+ne pas être déjà dans une autre file
+
+La localisation est demandée uniquement au moment de rejoindre la file afin de respecter la vie privée des utilisateurs.
+
+Chaque équipe dans la file affiche :
+
+le nom de l’équipe
+
+le temps d’attente
+
+Les équipes sont automatiquement retirées de la file après 5 heures d’inactivité.
+
+6. Interface terrain
+
+L’écran terrain est le cœur de l’application.
+Il affiche :
+
+le match en cours
+
+la file d’attente
+
+un bouton permettant de rejoindre la file
+
+Exemple d’écran terrain
+
+7. Déroulement d’un match
+
+Lorsque deux équipes arrivent en tête de la file :
+
+le match devient Match prêt
+
+les deux capitaines confirment qu’ils sont prêts
+
+le match démarre
+
+À la fin du match :
+
+chaque capitaine saisit le score de son équipe
+
+le résultat est validé si les deux entrées sont cohérentes
+
+Ce système permet de limiter la triche sans complexifier l’utilisation.
+
+8. Rotation des équipes
+
+Le fonctionnement suit la règle classique du street basketball :
+
+Winner stays on
+
+Après validation du match :
+
+l’équipe gagnante reste sur le terrain
+
+l’équipe perdante quitte le terrain
+
+la prochaine équipe dans la file devient challenger
+
+L’équipe perdante peut choisir de rejoindre la file d’attente à nouveau.
+
+9. Classement Elo
+
+Le système de classement repose sur un système Elo simple.
+
+Règles :
+
+Victoire : +5 Elo
+
+Défaite : -5 Elo
+
+Elo minimum : 0
+
+Elo maximum : illimité
+
+Tous les modes de jeu donnent la même récompense afin de garder un système simple et compréhensible.
+
+10. Classement des équipes
+
+L’Elo d’une équipe est calculé comme :
+
+la moyenne des Elo des joueurs qui composent l’équipe
+
+Cette méthode permet :
+
+d’éviter que les équipes 5v5 progressent plus vite que les 2v2
+
+de conserver une échelle cohérente entre les différents modes
+
+Si la composition d’une équipe change :
+
+le win streak est réinitialisé
+
+les statistiques de l’équipe sont réinitialisées
+
+11. Système de ranks
+
+Les joueurs progressent dans différents niveaux appelés ranks.
+
+Rank	Elo
+Rookie	0 – 99
+Argent	100 – 249
+Or	250 – 499
+Diamant	500 – 749
+Élite	750 – 1000+
+Exemples de badges de rank
+
+Argent
+
+
+Or
+
+
+Diamant
+
+
+Élite
+
+
+Lorsqu’un joueur atteint un nouveau rank, une notification apparaît dans l’application.
+
+12. Classements
+
+Les joueurs peuvent consulter différents classements :
+
+classement par terrain
+
+classement par ville
+
+Classement par ville
+
+Classement par terrain
+
+Les trois meilleurs joueurs sont affichés en priorité, avec la possibilité d’afficher le classement complet.
+
+13. Récompenses mensuelles
+
+Chaque mois :
+
+le meilleur joueur
+
+la meilleure équipe
+
+reçoivent un tag spécial visible sur leur profil.
+
+Exemple :
+
+Best Player — Janvier 2026 — Montcalm
+
+Best Team — Janvier 2026 — Montcalm
+
+14. Objectif du projet
+
+L’objectif du projet est de créer une application qui :
+
+simplifie l’organisation des matchs
+
+respecte les règles du street basketball
+
+introduit un système de classement motivant
+
+reste simple à utiliser sur le terrain
+
+Le projet combine donc :
+
+gestion des files d’attente
+
+validation des matchs
+
+classement Elo
+
+progression par ranks
+
+afin de proposer une expérience compétitive adaptée aux terrains urbains.
+
+✅ Cette partie correspond à la première partie idéale d’un dossier BTS :
+
+présentation du besoin
+
+description fonctionnelle
+
+règles métier
+
+maquettes visuelles
+
+Si tu veux, je peux maintenant te faire la Partie 2 du dossier (la plus importante techniquement) :
+
+diagramme base de données complet
+
+schéma Player / Team / Match / Queue / Court
+
+cycle file → match → validation → classement
+
+C’est souvent la partie qui rapporte le plus de points au jury.

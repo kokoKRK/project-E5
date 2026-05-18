@@ -1,0 +1,5 @@
+"Pourquoi Supabase ?"
+
+Tu peux répondre :
+
+Supabase est une plateforme Backend-as-a-Service qui permet de gérer l’authentification, les API et la base de données PostgreSQL sans avoir à développer toute l’infrastructure serveur. Cela permet de se concentrer sur le développement de l’application mobile tout en disposant d’un backend sécurisé et scalable.

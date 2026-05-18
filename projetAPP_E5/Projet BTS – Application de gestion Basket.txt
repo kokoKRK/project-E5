@@ -1,0 +1,300 @@
+Projet BTS – Application de gestion de matchs street basket
+Nom provisoire : CityHoops
+1. Contexte et problématique
+
+Sur les terrains de basket extérieurs (“city”), l’organisation des matchs se fait de manière informelle. Les équipes se forment sur place, les rotations sont parfois confuses, et aucun système ne permet de suivre les performances des joueurs ou des équipes.
+
+Les problématiques principales sont :
+
+Difficulté à organiser la file d’attente des matchs
+
+Absence de classement ou de suivi des performances
+
+Possibilité de conflits (qui joue ensuite ?)
+
+Aucun système compétitif structuré
+
+L’objectif du projet est de proposer une application simple et adaptée à l’usage réel des terrains street, sans complexifier l’expérience des joueurs.
+
+2. Objectif du projet
+
+Développer une application complète (site, backend, frontend, mobile) permettant :
+
+D’organiser les files d’attente sur les terrains
+
+De gérer les équipes
+
+De valider les matchs
+
+D’instaurer un système compétitif simple (Elo, ranks, podiums)
+
+De rester extrêmement simple d’utilisation
+
+Le principe fondamental du projet est :
+
+L’application doit aider les joueurs sans les ralentir.
+
+3. Principe général de fonctionnement
+3.1 Création de compte
+
+Informations obligatoires :
+
+Email
+
+Mot de passe
+
+Pseudo / Nom
+
+Informations facultatives (dans paramètres) :
+
+Photo
+
+Description
+
+Informations personnelles (non obligatoires)
+
+L’inscription doit être rapide et minimaliste.
+
+3.2 Gestion des équipes
+
+Un joueur peut créer autant d’équipes qu’il le souhaite.
+
+Le créateur devient automatiquement capitaine.
+
+Une équipe correspond à un mode précis (1v1, 2v2, 3v3, 4v4, 5v5).
+
+Une équipe est définie par :
+
+Son nom
+
+La liste exacte de ses membres
+
+Règles importantes :
+
+Si la composition d’une équipe est modifiée :
+
+Son Elo est réinitialisé
+
+Son win streak est réinitialisé
+
+Un avertissement est affiché avant toute modification.
+
+Il est impossible de recréer une équipe identique (même membres + même mode) pour éviter les doublons.
+
+3.3 Terrains
+
+Chaque terrain possède :
+
+Un nom
+
+Une image
+
+Une localisation précise
+
+Des informations descriptives
+
+Un terrain correspond à un demi-terrain (un panier), ce qui correspond à la pratique courante du street basket.
+
+4. Gestion des files d’attente
+4.1 Rejoindre un terrain
+
+Pour rejoindre une file :
+
+Le joueur clique sur "Jouer"
+
+L’application vérifie qu’il est à moins de 100 mètres du terrain
+
+La localisation est demandée uniquement à ce moment
+
+Si l’utilisateur refuse la localisation, il ne peut pas rejoindre la file
+
+La localisation n’est pas utilisée en continu.
+
+4.2 Règles de file
+
+Une équipe ne peut être dans qu’une seule file à la fois
+
+Un joueur ne peut pas être engagé dans deux files via deux équipes différentes
+
+Une équipe est automatiquement retirée après 5 heures d’inactivité
+
+4.3 Affichage des files
+
+Sur l’écran terrain :
+
+En haut : Match en cours
+
+En dessous : File d’attente
+
+Chaque équipe dans la file affiche :
+
+Son nom
+
+Son rang
+
+Le temps écoulé depuis son entrée dans la file
+
+Cela permet aux joueurs de voir si le terrain est actif ou non avant de se déplacer.
+
+5. Déroulement d’un match
+5.1 Lancement du match
+
+Quand deux équipes arrivent en tête de file :
+
+L’état passe à "Match prêt"
+
+Les deux capitaines doivent cliquer sur "Prêt"
+
+Une fois les deux validations effectuées :
+
+Le match démarre
+
+Un chronomètre s’affiche
+
+5.2 Durée minimale
+
+Le bouton "Fin de match" devient actif uniquement après une durée minimale (ex : 5 minutes), afin d’éviter les abus et le spam de matchs fictifs.
+
+5.3 Validation du match
+
+À la fin du match :
+
+Chaque capitaine saisit :
+
+Le nombre de points de son équipe
+
+Le résultat (Gagné / Perdu)
+
+Le match est validé automatiquement si :
+
+Une équipe indique "Gagné" et l’autre "Perdu"
+
+Les scores sont cohérents
+
+En cas d’incohérence :
+
+Le match est mis en attente ou annulé
+
+5.4 Rotation “Winner stays”
+
+Après validation :
+
+L’équipe gagnante reste active sur le terrain
+
+L’équipe perdante est retirée
+
+L’équipe suivante dans la file devient challenger
+
+Une option "Rejoindre la file à la fin" est disponible pour permettre aux équipes de rejouer.
+
+6. Système de classement (Elo)
+6.1 Elo joueur
+
+Chaque joueur commence avec 100 points Elo
+
+Chaque victoire = +5 points
+
+Chaque défaite = -5 points
+
+Elo minimum = 0 (pas d’Elo négatif)
+
+Il existe un Elo unique par joueur.
+
+6.2 Elo équipe
+
+L’Elo d’une équipe est égal à la somme des Elo des joueurs qui la composent
+
+Les gains d’Elo équipe correspondent à l’évolution des joueurs
+
+Exemple :
+Équipe 2v2 :
+
+Joueur A = 120
+
+Joueur B = 130
+
+Elo équipe = 250
+
+Si victoire :
+
+A = 125
+
+B = 135
+
+Elo équipe = 260
+
+6.3 Win streak
+
+Le win streak est conservé au niveau équipe
+
+Il est réinitialisé en cas de défaite
+
+Il est également réinitialisé si la composition change
+
+7. Ranks et récompenses
+
+Les joueurs progressent via des rangs visuels :
+
+Exemple :
+
+Rookie
+
+Bronze
+
+Silver
+
+Gold
+
+Elite
+
+Chaque rang peut débloquer :
+
+Tags spéciaux
+
+Badges visuels
+
+7.1 Podium mensuel
+
+Pour chaque terrain et chaque mode :
+
+Les 3 meilleurs joueurs
+
+Les 3 meilleures équipes
+
+À la fin du mois :
+
+Attribution d’un tag spécial :
+
+“Best Player – Janvier 2026 – Montcalm – 3v3”
+
+“Best Team – Janvier 2026 – Montcalm – 3v3”
+
+Ces tags sont visibles sur le profil.
+
+8. Architecture du projet
+
+Le projet comprend :
+
+Backend (API + base de données)
+
+Application mobile (usage terrain)
+
+Interface web (consultation classements, gestion)
+
+Site vitrine (présentation du concept)
+
+Conclusion
+
+CityHoops est une application conçue pour structurer les matchs street basket tout en respectant la simplicité et la fluidité du jeu réel.
+
+Le projet repose sur :
+
+Une gestion claire des files d’attente
+
+Une validation croisée des matchs
+
+Un système Elo simple et équilibré
+
+Une logique compétitive adaptée aux terrains urbains
+
+L’objectif est de proposer une solution réaliste, utilisable et cohérente avec la pratique du street basket.
