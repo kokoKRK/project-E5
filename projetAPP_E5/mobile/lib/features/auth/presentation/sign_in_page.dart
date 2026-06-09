@@ -1,9 +1,18 @@
+// ---------------------------------------------------------------------------
+// Page de connexion email / mot de passe.
+// Propose récupération MDP (dialogue) et lien vers inscription.
+// Après succès : navigation vers le shell principal (/).
+// ---------------------------------------------------------------------------
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/utils/auth_error_message.dart';
+import '../../../shared/widgets/auth_page_layout.dart';
 import '../data/auth_repository.dart';
 
+/// Formulaire de connexion avec lien vers inscription.
 class SignInPage extends ConsumerStatefulWidget {
   const SignInPage({super.key});
 
@@ -14,100 +23,100 @@ class SignInPage extends ConsumerStatefulWidget {
 class _SignInPageState extends ConsumerState<SignInPage> {
   final _email = TextEditingController();
   final _password = TextEditingController();
+  /// Bloque le bouton et affiche un spinner pendant l'appel Supabase.
   bool _loading = false;
+  /// Bascule visibilité du champ mot de passe.
+  bool _obscurePassword = true;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Connexion')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 460),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'Bienvenue sur BB-Rank',
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Connecte-toi pour rejoindre les terrains publics.',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                    const SizedBox(height: 18),
-                    TextField(
-                      controller: _email,
-                      decoration: const InputDecoration(labelText: 'Email'),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _password,
-                      decoration: const InputDecoration(
-                        labelText: 'Mot de passe',
-                      ),
-                      obscureText: true,
-                    ),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      height: 46,
-                      child: FilledButton(
-                        onPressed: _loading ? null : _submit,
-                        child: _loading
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Text('Se connecter'),
-                      ),
-                    ),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: _loading ? null : _showForgotPasswordDialog,
-                        child: const Text('Mot de passe oublie ?'),
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () => context.go('/sign-up'),
-                      child: const Text('Créer un compte'),
-                    ),
-                  ],
+    return AuthPageLayout(
+      title: 'Bienvenue sur BB-Rank',
+      subtitle: 'Connecte-toi pour rejoindre les terrains publics.',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // --- Champs identifiants ---
+          TextField(
+            controller: _email,
+            keyboardType: TextInputType.emailAddress,
+            decoration: const InputDecoration(
+              labelText: 'Email',
+              prefixIcon: Icon(Icons.mail_outline),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _password,
+            obscureText: _obscurePassword,
+            decoration: InputDecoration(
+              labelText: 'Mot de passe',
+              prefixIcon: const Icon(Icons.lock_outline),
+              suffixIcon: IconButton(
+                onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                icon: Icon(
+                  _obscurePassword ? Icons.visibility_off : Icons.visibility,
                 ),
               ),
             ),
           ),
-        ),
+          const SizedBox(height: 20),
+          // --- Actions principales ---
+          FilledButton(
+            onPressed: _loading ? null : _submit,
+            child: _loading
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Text('Se connecter'),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: _loading ? null : _showForgotPasswordDialog,
+              child: const Text('Mot de passe oublie ?'),
+            ),
+          ),
+          const Divider(height: 32),
+          // --- Lien inscription ---
+          OutlinedButton(
+            onPressed: () => context.go('/sign-up'),
+            child: const Text('Creer un compte'),
+          ),
+        ],
       ),
     );
   }
 
+  /// Tente la connexion puis redirige vers l'accueil.
   Future<void> _submit() async {
     setState(() => _loading = true);
     try {
-      await ref
-          .read(authRepositoryProvider)
-          .signIn(email: _email.text.trim(), password: _password.text);
+      await ref.read(authRepositoryProvider).signIn(
+            email: _email.text.trim(),
+            password: _password.text,
+          );
       if (mounted) context.go('/');
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Erreur: $error')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(formatAuthError(error))),
+      );
     } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
 
+  /// Dialogue pour demander un email de réinitialisation (resetPasswordForEmail).
   Future<void> _showForgotPasswordDialog() async {
     final emailController = TextEditingController(text: _email.text.trim());
     final confirmed = await showDialog<bool>(
@@ -137,10 +146,11 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     if (confirmed != true) return;
     if (!mounted) return;
     final email = emailController.text.trim();
+    // Validation minimale avant appel réseau.
     if (!email.contains('@')) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Email invalide.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Email invalide.')),
+      );
       return;
     }
     try {
@@ -155,9 +165,9 @@ class _SignInPageState extends ConsumerState<SignInPage> {
       );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Erreur reset mdp: $error')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(formatAuthError(error))),
+      );
     }
   }
 }

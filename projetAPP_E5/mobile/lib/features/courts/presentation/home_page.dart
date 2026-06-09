@@ -1,165 +1,181 @@
+// Page d'accueil : grille des terrains disponibles.
+// Point d'entrée principal après connexion — navigation vers le détail terrain.
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/app_page_scaffold.dart';
 import '../data/court_repository.dart';
 
+// --- Écran principal ---
+
+/// Écran principal listant les terrains actifs sous forme de grille.
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Charge la liste via le FutureProvider partagé
     final courts = ref.watch(courtsProvider);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Terrains')),
+    return AppPageScaffold(
+      title: 'Terrains',
+      subtitle: 'Rejoins une file, lance un match et grimpe au classement.',
       body: courts.when(
-        data: (items) => ListView.separated(
-          padding: const EdgeInsets.all(16),
-          itemCount: items.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 12),
-          itemBuilder: (context, index) {
-            final court = items[index];
-            return Card(
-              child: InkWell(
-                borderRadius: BorderRadius.circular(18),
-                onTap: () => context.push('/court/${court.id}'),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
-                        child: AspectRatio(
-                          aspectRatio: 16 / 8,
-                          child: court.imageUrl.isEmpty
-                              ? Container(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.primaryContainer,
-                                  child: Icon(
-                                    Icons.sports_basketball,
-                                    size: 42,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.primary,
-                                  ),
-                                )
-                              : Image.network(
-                                  court.imageUrl,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) =>
-                                      Container(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.primaryContainer,
-                                        child: Icon(
-                                          Icons.broken_image_outlined,
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.primary,
-                                        ),
-                                      ),
-                                ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  court.name,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(court.city),
-                              ],
-                            ),
-                          ),
-                          const Icon(Icons.chevron_right),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          const Icon(Icons.location_on_outlined, size: 16),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              court.address.isEmpty
-                                  ? 'Adresse a renseigner'
-                                  : court.address,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        court.description.isEmpty
-                            ? 'Informations terrain a completer.'
-                            : court.description,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        children: [
-                          _CourtChip(
-                            icon: Icons.pin_drop_outlined,
-                            text: 'Lat ${court.latitude.toStringAsFixed(4)}',
-                          ),
-                          _CourtChip(
-                            icon: Icons.place_outlined,
-                            text: 'Lng ${court.longitude.toStringAsFixed(4)}',
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+        data: (items) {
+          if (items.isEmpty) {
+            return const AppEmptyState(
+              icon: Icons.sports_basketball_outlined,
+              message: 'Aucun terrain disponible pour le moment.',
             );
-          },
+          }
+          // Grille responsive : 2 colonnes sur tablette, 1 sur mobile
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              final crossAxisCount = constraints.maxWidth >= 720 ? 2 : 1;
+              return GridView.builder(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: crossAxisCount,
+                  mainAxisSpacing: 16,
+                  crossAxisSpacing: 16,
+                  // Ratio plus large en colonne unique pour laisser place à l'image
+                  childAspectRatio: crossAxisCount == 1 ? 1.35 : 1.1,
+                ),
+                itemCount: items.length,
+                itemBuilder: (context, index) =>
+                    _CourtCard(court: items[index]),
+              );
+            },
+          );
+        },
+        loading: () => const AppLoadingView(),
+        error: (error, _) => AppEmptyState(
+          icon: Icons.error_outline,
+          message: 'Erreur chargement terrains: $error',
         ),
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) =>
-            Center(child: Text('Erreur chargement terrains: $error')),
       ),
     );
   }
 }
 
-class _CourtChip extends StatelessWidget {
-  const _CourtChip({required this.icon, required this.text});
+// --- Carte terrain ---
 
-  final IconData icon;
-  final String text;
+/// Carte cliquable affichant image, nom et adresse — mène au détail.
+class _CourtCard extends StatelessWidget {
+  const _CourtCard({required this.court});
+
+  /// Terrain source pour l'affichage et la navigation.
+  final Court court;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push('/court/${court.id}'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Zone image (flex 5 = ~55 % de la hauteur)
+            Expanded(
+              flex: 5,
+              child: _CourtImage(imageUrl: court.imageUrl),
+            ),
+            // Zone texte (flex 4 = ~45 %)
+            Expanded(
+              flex: 4,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            court.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
+                        const Icon(Icons.arrow_forward_ios, size: 14),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(court.city),
+                    const Spacer(),
+                    Row(
+                      children: [
+                        const Icon(Icons.location_on_outlined, size: 15),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            court.address.isEmpty
+                                ? 'Adresse a renseigner'
+                                : court.address,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14),
-          const SizedBox(width: 5),
-          Text(text, style: Theme.of(context).textTheme.bodySmall),
-        ],
+    );
+  }
+}
+
+// --- Image terrain ---
+
+/// Image réseau du terrain ou placeholder dégradé si URL absente.
+class _CourtImage extends StatelessWidget {
+  const _CourtImage({required this.imageUrl});
+
+  /// URL de l'image de couverture (chaîne vide = placeholder).
+  final String imageUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    if (imageUrl.isEmpty) {
+      // Pas d'image en base : dégradé + icône basket
+      return Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              AppColors.navySoft,
+              Theme.of(context).colorScheme.primary.withValues(alpha: 0.85),
+            ],
+          ),
+        ),
+        child: const Center(
+          child: Icon(
+            Icons.sports_basketball_rounded,
+            size: 56,
+            color: Colors.white,
+          ),
+        ),
+      );
+    }
+    return Image.network(
+      imageUrl,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => Container(
+        // Fallback si l'URL est invalide ou le CDN indisponible
+        color: Theme.of(context).colorScheme.primaryContainer,
+        child: Icon(
+          Icons.broken_image_outlined,
+          color: Theme.of(context).colorScheme.primary,
+          size: 40,
+        ),
       ),
     );
   }

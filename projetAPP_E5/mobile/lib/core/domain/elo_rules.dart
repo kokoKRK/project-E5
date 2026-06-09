@@ -1,15 +1,15 @@
 // ---------------------------------------------------------------------------
-// Système Elo / rangs — miroir de la base PostgreSQL
-// ---------------------------------------------------------------------------
-// Les paliers et le +5 / -5 sont définis en SQL (migration 005, fonction
-// compute_rank et apply_elo_and_stats). Je duplique la logique ici pour
-// tester côté Flutter ET côté SQL (supabase/tests/business_rules.sql).
-// Si les deux jeux de tests passent, client et serveur restent cohérents.
+// Système Elo / rangs — miroir de la base PostgreSQL.
+// Les paliers et le +5 / -5 sont définis en SQL (migration 005, compute_rank).
+// Dupliqué ici pour tests Flutter ET cohérence avec business_rules.sql.
 // ---------------------------------------------------------------------------
 
 /// Règles Elo alignées sur `public.compute_rank` et `apply_elo_and_stats`.
 abstract final class EloRules {
+  /// Gain Elo après une victoire (identique côté SQL).
   static const int winDelta = 5;
+
+  /// Perte Elo après une défaite (plancher à minElo).
   static const int lossDelta = -5;
 
   /// Score minimum affiché (spec : l'Elo ne descend pas sous 0).
@@ -29,6 +29,7 @@ abstract final class EloRules {
   static int applyMatchDelta(int currentElo, {required bool isWin}) {
     final delta = isWin ? winDelta : lossDelta;
     final next = currentElo + delta;
+    // Plancher : pas de score négatif.
     return next < minElo ? minElo : next;
   }
 }

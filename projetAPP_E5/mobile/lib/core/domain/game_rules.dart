@@ -1,10 +1,8 @@
 // ---------------------------------------------------------------------------
-// Règles métier BB-Rank — logique pure, testable sans Supabase
-// ---------------------------------------------------------------------------
-// J'ai sorti ces fonctions du repository pour pouvoir les tester en unitaire
-// (flutter test) sans mock réseau. Le correcteur peut vérifier chaque règle
-// du cahier des charges indépendamment de l'API.
-// Réf. situation : file d'attente, création d'équipe, géolocalisation < 100 m
+// Règles métier BB-Rank — logique pure, testable sans Supabase.
+// Couvre file d'attente, composition d'équipe et recherche de joueurs.
+// Utilisé par les repositories UI ; chaque règle a un test unitaire dédié.
+// Réf. cahier des charges : géolocalisation < 100 m, modes 1v1…5v5.
 // ---------------------------------------------------------------------------
 
 /// Règles file d'attente, équipes et modes de jeu.
@@ -12,7 +10,7 @@ abstract final class GameRules {
   /// Distance max pour rejoindre un terrain (spec : moins de 100 m).
   static const double maxJoinDistanceMeters = 100;
 
-  /// Évite les requêtes Supabase sur une recherche trop courte.
+  /// Longueur minimale de requête avant appel Supabase (évite le spam).
   static const int minPlayerSearchLength = 2;
 
   /// Nombre de joueurs requis selon le mode (1v1 = 1 joueur, 5v5 = 5, etc.).

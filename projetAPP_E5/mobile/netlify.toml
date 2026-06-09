@@ -1,0 +1,11 @@
+[build]
+  command = "bash -lc \"sed -i 's/\\r$//' scripts/netlify_build.sh && bash scripts/netlify_build.sh\""
+  publish = "build/web"
+
+[build.environment]
+  NETLIFY_BUILD_TIMEOUT = "600"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

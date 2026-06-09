@@ -1,73 +1,41 @@
+// ---------------------------------------------------------------------------
+// Racine MaterialApp : thème global et navigation déclarative (GoRouter).
+//
+// Rôle dans l'architecture :
+//   main.dart → initialise Supabase puis monte ProviderScope + BBRankApp.
+//   BBRankApp → assemble MaterialApp.router (thème + routes).
+//   router.dart → définit les chemins et écoute les événements auth Supabase.
+//
+// Ce fichier reste volontairement minimal : aucune logique métier, pas d'état
+// local. Toute la logique UI vit dans features/ et shared/widgets/.
+// ---------------------------------------------------------------------------
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/theme/app_theme.dart';
 import 'router.dart';
 
+/// Widget racine exposé depuis [main].
+///
+/// ConsumerWidget car le [GoRouter] est fourni par un Provider Riverpod
+/// ([appRouterProvider]) : toute reconstruction du provider recrée le routeur.
 class BBRankApp extends ConsumerWidget {
   const BBRankApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // --- Configuration navigation ---
+    // ref.watch : si appRouterProvider change, MaterialApp.router est reconstruit.
     final router = ref.watch(appRouterProvider);
-    const seed = Color(0xFFFF7A00);
-    final scheme = ColorScheme.fromSeed(
-      seedColor: seed,
-      brightness: Brightness.light,
-    );
+
+    // --- MaterialApp avec routes déclaratives ---
+    // routerConfig remplace l'ancien onGenerateRoute / routes Map.
+    // Le thème light() applique le dégradé bleu BB-Rank sur toute l'app connectée.
     return MaterialApp.router(
       title: 'BB-Rank',
+      debugShowCheckedModeBanner: false, // Masque la bannière « DEBUG » en dev.
       routerConfig: router,
-      theme: ThemeData(
-        colorScheme: scheme,
-        scaffoldBackgroundColor: const Color(0xFFF6F6F6),
-        useMaterial3: true,
-        appBarTheme: const AppBarTheme(
-          centerTitle: false,
-          elevation: 0,
-          backgroundColor: Colors.transparent,
-          foregroundColor: Color(0xFF1C1C1C),
-          titleTextStyle: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF1C1C1C),
-          ),
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: Colors.white,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide(color: scheme.outlineVariant),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide(color: scheme.outlineVariant),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide(color: scheme.primary, width: 1.5),
-          ),
-        ),
-        cardTheme: CardThemeData(
-          color: Colors.white,
-          elevation: 1,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-        ),
-        navigationBarTheme: NavigationBarThemeData(
-          backgroundColor: Colors.white,
-          indicatorColor: scheme.primaryContainer,
-          labelTextStyle: WidgetStateProperty.resolveWith((states) {
-            final selected = states.contains(WidgetState.selected);
-            return TextStyle(
-              fontSize: 12,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              color: selected ? scheme.primary : scheme.onSurfaceVariant,
-            );
-          }),
-        ),
-      ),
+      theme: AppTheme.light(),
     );
   }
 }
